@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>True Hourly Wage Calculator — SoCal Youth Soccer Referees</title>
+<style>
+  :root {
+    --navy: #1F4E78;
+    --navy-dark: #163a5c;
+    --red: #c00000;
+    --green: #1e7e34;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --border: #d7e0e8;
+    --text: #1a1a1a;
+    --muted: #6b7885;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { color: var(--navy); font-size: 1.5rem; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    color: var(--navy);
+    margin: 0 0 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+  .field { flex: 1 1 220px; }
+  label { display: block; font-size: 0.82rem; font-weight: bold; color: var(--navy-dark); margin-bottom: 5px; }
+  select, input[type=number], input[type=text] {
+    width: 100%;
+    padding: 8px 9px;
+    border: 1px solid #b9c4cd;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    background: #fff;
+  }
+  .hint { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .checkbox-row input { width: auto; }
+  details { margin-top: 4px; }
+  summary { cursor: pointer; font-weight: bold; color: var(--navy); font-size: 0.9rem; padding: 4px 0; }
+  .assumptions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .result-box {
+    border-radius: 8px;
+    padding: 14px 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .result-box .label { font-size: 0.78rem; color: var(--muted); font-weight: bold; text-transform: uppercase; letter-spacing: 0.02em; }
+  .result-box .value { font-size: 1.7rem; font-weight: bold; margin-top: 4px; }
+  .result-box.nominal { background: #eef2f6; }
+  .result-box.pretax { background: #fce4d6; }
+  .result-box.posttax { background: #d9e1f2; }
+  .value.negative { color: var(--red); }
+  .value.positive { color: var(--navy); }
+  .breakdown-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.88rem; }
+  .breakdown-table td { padding: 6px 4px; border-bottom: 1px solid var(--border); }
+  .breakdown-table td:last-child { text-align: right; font-weight: bold; }
+  .bench-bars { margin-top: 16px; }
+  .bench-row { margin-bottom: 10px; }
+  .bench-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 3px; display: flex; justify-content: space-between; }
+  .bench-track { background: #e7ecf1; border-radius: 5px; height: 10px; overflow: hidden; }
+  .bench-fill { background: var(--navy); height: 100%; border-radius: 5px; transition: width 0.2s; }
+  footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 24px; }
+  .badge {
+    display: inline-block; font-size: 0.7rem; font-weight: bold; padding: 2px 7px;
+    border-radius: 10px; background: #fce4d6; color: var(--red); margin-left: 6px; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>True Hourly Wage Calculator</h1>
+  <div class="subtitle">Southern California youth soccer referees — nominal fee vs. what you actually net after travel, gear, platform fees, and self-employment tax. Part of the <em>Ref is Human FC</em> project.</div>
+  <details>
+      <summary>📄 About the research behind this calculator</summary>
+      <div class="research-body" style="margin-top:14px;">
+        
+        <h3>Headline finding</h3>
+        <p>
+          Nominal per-game fees look reasonable to competitive across Southern California youth soccer ($55–$115/game), but once travel time, mileage, gear, platform fees, and self-employment tax are factored in, true hourly pay drops well below the nominal figure, and often below California's minimum wage. A top-tier Coast Soccer League center referee's nominal $76.67/hr falls to roughly $23/hr true; a standard U11-U12 center referee's $66/hr falls to under $12/hr; a local rec (TVSA U10) referee's $26.40/hr falls to about $2.44/hr. AYSO recreational referees, who receive no game fee at all, actually lose money once gas and gear are counted.
+        </p>
+        <h3>Where the numbers come from</h3>
+        <ul>
+          <li>Published fee schedules for Coast Soccer League, Temecula Valley SA, CIF (via the LPSRA assignor), AYSO, ECNL, MLS Next, Girls Academy/Aspire, SoCal Soccer League, and Cal South State Cup — each tagged with its source and whether it's a center, assistant, or solo fee.</li>
+          <li>Fixed costs: Cal South annual registration, Live Scan background check, and a uniform kit cost now amortized over an assumed 200 games officiated rather than a flat calendar period.</li>
+          <li>Transaction friction: cash-on-the-field vs. ArbiterPay auto-sweep vs. ArbiterPay check fees.</li>
+          <li>Tax and mileage: 15.3% self-employment tax (Schedule SE) and both the full IRS mileage rate and a lower "marginal/out-of-pocket" rate, reported side by side.</li>
+          <li>Benchmarks: California minimum wage and the MIT Living Wage estimate for LA/Riverside/San Bernardino counties, both compared pre-tax.</li>
+        </ul>
+        <h3>What the sensitivity testing found</h3>
+        <p>
+          Holding a base scenario fixed and varying one input at a time, one-way travel time turned out to be the most dominant factor on true hourly wage, in part due to raising gas prices and in part due to long commute that referees often have to make. 
+        </p>
+        <h3>Other findings along the way</h3>
+        <ul>
+          <li>Comparing Coast Soccer League fee growth to California minimum-wage growth since 2023, standard-tier referee pay has grown roughly in step with the minimum wage (i.e., essentially flat after inflation). Only the most competitive tier has gained real ground.</li>
+          <li>Southern California associations like SBSRA and IESRA keep their fee schedules behind member-only logins, so their rates are estimated only directionally from comparable leagues rather than cited directly.</li>
+        </ul>
+        <h3>Policy takeaways noted in the document</h3>
+        <ul>
+          <li>Routing referees to nearby games likely does more for real take-home pay than an equivalent bump to the posted game fee.</li>
+          <li>Referee pay has mostly tracked inflation, not beaten it, for all but the top competitive tier since 2023.</li>
+          <li>The volunteer (AYSO) and lowest-paid local-rec tiers are, in strict dollar terms, a net financial cost to the people providing the labor</li>
+        </ul>
+      </div>
+    </details>
+  <div class="card">
+    <h2>1. Pick a game</h2>
+    <div class="row">
+      <div class="field" style="flex:2 1 320px;">
+        <label for="tierSelect">League / age tier</label>
+        <select id="tierSelect"></select>
+      </div>
+      <div class="field">
+        <label for="roleSelect">Your role</label>
+        <select id="roleSelect"></select>
+      </div>
+    </div>
+    <div class="row" id="customRow" style="display:none;">
+      <div class="field">
+        <label for="customFee">Fee per game ($)</label>
+        <input type="number" id="customFee" value="75" step="0.01" min="0">
+      </div>
+      <div class="field">
+        <label for="customLen">Game length (min)</label>
+        <input type="number" id="customLen" value="80" step="1" min="1">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Your travel &amp; volume</h2>
+    <div class="row">
+      <div class="field">
+        <label for="travel">One-way travel time (min)</label>
+        <input type="number" id="travel" value="30" step="1" min="0">
+      </div>
+      <div class="field">
+        <label for="games">Games per year</label>
+        <input type="number" id="games" value="50" step="1" min="1">
+      </div>
+      <div class="field">
+        <label for="density">Games per venue trip</label>
+        <input type="number" id="density" value="1" step="1" min="1">
+        <div class="hint">If an assignor stacks 2-3 games in one trip, travel cost/time is split across them.</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="payMethod">Payment method</label>
+        <select id="payMethod">
+          <option value="0">Cash paid on the field</option>
+          <option value="1.5" selected>ArbiterPay auto-sweep ($1.50)</option>
+          <option value="8.5">ArbiterPay written check ($8.50)</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="checkbox-row" style="margin-top:26px;">
+          <input type="checkbox" id="usesCalSouth" checked>
+          <label for="usesCalSouth" style="margin:0;">Pay Cal South registration / kit costs</label>
+        </div>
+        <div class="hint">Uncheck for volunteer/no-cost associations like AYSO.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <details id="assumptionsDetails">
+      <summary>3. Advanced assumptions (edit if yours differ)</summary>
+      <div class="assumptions-grid">
+        <div class="field">
+          <label for="preGame">Pre-game arrival (min)</label>
+          <input type="number" id="preGame" value="30">
+        </div>
+        <div class="field">
+          <label for="postGame">Post-game time (min)</label>
+          <input type="number" id="postGame" value="15">
+        </div>
+        <div class="field">
+          <label for="speed">Avg. driving speed (mph)</label>
+          <input type="number" id="speed" value="28">
+        </div>
+        <div class="field">
+          <label for="mileageMode">Mileage cost basis</label>
+          <select id="mileageMode">
+            <option value="0.725" selected>IRS full rate ($0.725/mi)</option>
+            <option value="0.30">Marginal / out-of-pocket ($0.30/mi)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="seTaxRate">Self-employment tax rate</label>
+          <input type="number" id="seTaxRate" value="15.3" step="0.1">
+          <div class="hint">% of 92.35% of net earnings (IRS Schedule SE)</div>
+        </div>
+        <div class="field">
+          <label for="annualFixed">Annual fixed costs ($/yr)</label>
+          <input type="number" id="annualFixed" value="91.25" step="0.01">
+          <div class="hint">Cal South registration + Live Scan + SafeSport</div>
+        </div>
+        <div class="field">
+          <label for="kitCost">Uniform kit cost ($)</label>
+          <input type="number" id="kitCost" value="67.73" step="0.01">
+        </div>
+        <div class="field">
+          <label for="kitGames">Kit lifespan (games)</label>
+          <input type="number" id="kitGames" value="200" step="1">
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Results</h2>
+    <div class="result-grid">
+      <div class="result-box nominal">
+        <div class="label">Nominal $/hr<br>(game time only)</div>
+        <div class="value positive" id="outNominal">$0.00</div>
+      </div>
+      <div class="result-box pretax">
+        <div class="label">Pre-Tax<br>TRUE $/hr</div>
+        <div class="value positive" id="outPretax">$0.00</div>
+      </div>
+      <div class="result-box posttax">
+        <div class="label">Post-Tax TRUE $/hr<br>(take-home)</div>
+        <div class="value positive" id="outPosttax">$0.00</div>
+      </div>
+    </div>
+
+    <table class="breakdown-table">
+      <tr><td>Total time on this game (game + pre/post + round-trip travel)</td><td id="bdTime">0.00 hrs</td></tr>
+      <tr><td>Round-trip mileage</td><td id="bdMiles">0.0 mi</td></tr>
+      <tr><td>Mileage cost</td><td id="bdMileCost">$0.00</td></tr>
+      <tr><td>Platform / transaction fee</td><td id="bdPlatform">$0.00</td></tr>
+      <tr><td>Amortized fixed cost (registration + kit)</td><td id="bdFixed">$0.00</td></tr>
+      <tr><td>Self-employment tax</td><td id="bdSeTax">$0.00</td></tr>
+    </table>
+
+    <div class="bench-bars">
+      <div class="bench-row">
+        <div class="bench-label"><span>vs. CA minimum wage ($16.90/hr)</span><span id="benchMinPct">0%</span></div>
+        <div class="bench-track"><div class="bench-fill" id="benchMinBar" style="width:0%; background:#c00000;"></div></div>
+      </div>
+      <div class="bench-row">
+        <div class="bench-label"><span>vs. MIT living wage, avg. LA/Riverside/San Bernardino ($28.45/hr)</span><span id="benchLivePct">0%</span></div>
+        <div class="bench-track"><div class="bench-fill" id="benchLiveBar" style="width:0%;"></div></div>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:10px;">Both benchmarks above are pre-tax figures — compared against the Pre-Tax TRUE $/hr result.</div>
+  </div>
+
+  <footer>
+    True Hourly Wage Calculator v1.0 · Ref is Human FC, Project 2 · Figures reflect Southern California youth soccer referee fee schedules as of Spring 2026. All defaults are editable — this tool does not store any data you enter.
+  </footer>
+</div>
+
+<script>
+// ---- Preset data (mirrors the "Raw Data" tab of the companion workbook) ----
+// Each entry: [league, tier, lengthMin, centerFee, assistantFee, soloFee, defaultTravel, usesCalSouth]
+const GROUPS = [
+  { name: "Coast Soccer League (CSL)", travel: 30, calSouth: true, tiers: [
+    ["CRL (90-min)", 90, 115, 92, 68],
+    ["CRL (80-min)", 80, 102, 81, 61],
+    ["U17-U19", 90, 99, 72, 54],
+    ["U15-U16", 80, 88, 64, 48],
+    ["U13-U14", 70, 77, 56, 42],
+    ["U11-U12", 60, 66, 48, 36],
+    ["U8-U10", 50, 55, 40, 30],
+  ]},
+  { name: "Temecula Valley SA (TVSA)", travel: 15, calSouth: true, tiers: [
+    ["U8 (small-sided, solo)", 40, null, null, 15],
+    ["U10", 50, 22, 17, null],
+    ["U12", 60, 25, 18, null],
+    ["U14", 70, 30, 21, null],
+    ["U18", 80, 37, 27, null],
+  ]},
+  { name: "CIF (high school, via LPSRA)", travel: 30, calSouth: true, tiers: [
+    ["Varsity (Center + AR)", 80, 84, 74, null],
+    ["Varsity (Dual, no AR)", 80, 80, null, null],
+    ["JV (Dual)", 80, 64, null, null],
+    ["JV (Solo)", 80, null, null, 73],
+  ]},
+  { name: "AYSO (recreational)", travel: 15, calSouth: false, tiers: [
+    ["U10-U12 rec (unpaid volunteer)", 60, 0, 0, 0],
+  ]},
+  { name: "ECNL Regional League (Southwest)", travel: 30, calSouth: true, tiers: [
+    ["U17-U19", 90, 75, 50, null],
+    ["U14-U16", 80, 65, 40, null],
+    ["U13", 70, 60, 40, null],
+    ["U12", 60, 40, 30, null],
+    ["U11", 60, 40, 22, null],
+  ]},
+  { name: "MLS Next (2025-26)", travel: 30, calSouth: true, tiers: [
+    ["U19", 90, 110, 70, null],
+    ["U18", 90, 110, 70, null],
+    ["U17", 90, 110, 70, null],
+    ["U16", 80, 110, 70, null],
+    ["U15", 80, 100, 65, null],
+    ["U14", 70, 90, 55, null],
+    ["U13", 70, 80, 50, null],
+  ]},
+  { name: "Girls Academy (GA, top tier)", travel: 30, calSouth: true, tiers: [
+    ["U16-U19", 90, 100, 70, null],
+    ["U13-U15", 75, 90, 60, null],
+  ]},
+  { name: "Girls Academy — Aspire (2nd tier)", travel: 30, calSouth: true, tiers: [
+    ["U16-U19", 90, 95, 65, null],
+    ["U13-U15", 75, 85, 55, null],
+  ]},
+  { name: "SoCal Soccer League (solo)", travel: 30, calSouth: true, tiers: [
+    ["U17-U19", 90, null, null, 100],
+    ["U15-U16", 80, null, null, 90],
+    ["U13-U14", 70, null, null, 80],
+    ["U8-U12", 60, null, null, 66],
+  ]},
+  { name: "Cal South State Cup (tournament, solo)", travel: 30, calSouth: true, tiers: [
+    ["17U-19U", 90, null, null, 110],
+    ["15U-16U", 80, null, null, 100],
+    ["13U-14U", 70, null, null, 90],
+    ["11U-12U", 60, null, null, 80],
+    ["9U-10U", 50, null, null, 70],
+  ]},
+];
+
+const tierSelect = document.getElementById('tierSelect');
+const roleSelect = document.getElementById('roleSelect');
+const customRow = document.getElementById('customRow');
+
+// Build the tier dropdown with optgroups
+GROUPS.forEach((g, gi) => {
+  const og = document.createElement('optgroup');
+  og.label = g.name;
+  g.tiers.forEach((t, ti) => {
+    const opt = document.createElement('option');
+    opt.value = gi + ':' + ti;
+    opt.textContent = t[0] + ' (' + t[1] + ' min)';
+    og.appendChild(opt);
+  });
+  tierSelect.appendChild(og);
+});
+const customOpt = document.createElement('option');
+customOpt.value = 'custom';
+customOpt.textContent = '— Custom fee / length —';
+tierSelect.appendChild(customOpt);
+
+function currentTier() {
+  const v = tierSelect.value;
+  if (v === 'custom') return null;
+  const [gi, ti] = v.split(':').map(Number);
+  return { group: GROUPS[gi], tier: GROUPS[gi].tiers[ti] };
+}
+
+function refreshRoleOptions() {
+  roleSelect.innerHTML = '';
+  const sel = currentTier();
+  customRow.style.display = tierSelect.value === 'custom' ? 'flex' : 'none';
+  if (!sel) {
+    ['Solo / Custom'].forEach(label => {
+      const o = document.createElement('option'); o.value = 'solo'; o.textContent = label; roleSelect.appendChild(o);
+    });
+    document.getElementById('usesCalSouth').checked = true;
+    document.getElementById('travel').value = 30;
+    return;
+  }
+  const [, , center, assistant, solo] = sel.tier;
+  if (center !== null) { const o = document.createElement('option'); o.value = 'center'; o.textContent = 'Center ($' + center.toFixed(2) + ')'; roleSelect.appendChild(o); }
+  if (assistant !== null) { const o = document.createElement('option'); o.value = 'assistant'; o.textContent = 'Assistant ($' + assistant.toFixed(2) + ')'; roleSelect.appendChild(o); }
+  if (solo !== null) { const o = document.createElement('option'); o.value = 'solo'; o.textContent = 'Solo ($' + solo.toFixed(2) + ')'; roleSelect.appendChild(o); }
+  document.getElementById('usesCalSouth').checked = sel.group.calSouth;
+  document.getElementById('travel').value = sel.group.travel;
+}
+
+function getFeeAndLength() {
+  const sel = currentTier();
+  if (!sel) {
+    return { fee: parseFloat(document.getElementById('customFee').value) || 0,
+             length: parseFloat(document.getElementById('customLen').value) || 1 };
+  }
+  const [, length, center, assistant, solo] = sel.tier;
+  const role = roleSelect.value;
+  let fee = 0;
+  if (role === 'center') fee = center;
+  else if (role === 'assistant') fee = assistant;
+  else fee = solo;
+  return { fee: fee || 0, length };
+}
+
+function fmt(n) {
+  const sign = n < 0 ? '-' : '';
+  return sign + '$' + Math.abs(n).toFixed(2);
+}
+
+function recalc() {
+  const { fee, length } = getFeeAndLength();
+  const travel = parseFloat(document.getElementById('travel').value) || 0;
+  const games = parseFloat(document.getElementById('games').value) || 1;
+  const density = Math.max(1, parseFloat(document.getElementById('density').value) || 1);
+  const platformFee = parseFloat(document.getElementById('payMethod').value) || 0;
+  const usesCalSouth = document.getElementById('usesCalSouth').checked;
+  const preGame = parseFloat(document.getElementById('preGame').value) || 0;
+  const postGame = parseFloat(document.getElementById('postGame').value) || 0;
+  const speed = parseFloat(document.getElementById('speed').value) || 1;
+  const mileageRate = parseFloat(document.getElementById('mileageMode').value);
+  const seTaxRate = (parseFloat(document.getElementById('seTaxRate').value) || 0) / 100;
+  const annualFixed = parseFloat(document.getElementById('annualFixed').value) || 0;
+  const kitCost = parseFloat(document.getElementById('kitCost').value) || 0;
+  const kitGames = parseFloat(document.getElementById('kitGames').value) || 1;
+
+  const roundTripMiles = ((travel / 60) * speed * 2) / density;
+  const mileageCost = roundTripMiles * mileageRate;
+  const fixedPerGame = usesCalSouth ? (annualFixed / games + kitCost / kitGames) : 0;
+  const seTax = fee * 0.9235 * seTaxRate;
+  const totalTimeHrs = (length + preGame + postGame + (travel * 2) / density) / 60;
+
+  const nominal = fee / (length / 60);
+  const preTax = (fee - platformFee - mileageCost - fixedPerGame) / totalTimeHrs;
+  const postTax = preTax - (seTax / totalTimeHrs);
+
+  document.getElementById('outNominal').textContent = fmt(nominal);
+  const pretaxEl = document.getElementById('outPretax');
+  pretaxEl.textContent = fmt(preTax);
+  pretaxEl.className = 'value ' + (preTax < 0 ? 'negative' : 'positive');
+  const posttaxEl = document.getElementById('outPosttax');
+  posttaxEl.textContent = fmt(postTax);
+  posttaxEl.className = 'value ' + (postTax < 0 ? 'negative' : 'positive');
+
+  document.getElementById('bdTime').textContent = totalTimeHrs.toFixed(2) + ' hrs';
+  document.getElementById('bdMiles').textContent = roundTripMiles.toFixed(1) + ' mi';
+  document.getElementById('bdMileCost').textContent = fmt(mileageCost);
+  document.getElementById('bdPlatform').textContent = fmt(platformFee);
+  document.getElementById('bdFixed').textContent = fmt(fixedPerGame);
+  document.getElementById('bdSeTax').textContent = fmt(seTax);
+
+  const CA_MIN = 16.90;
+  const LIVING_AVG = (28.92 + 28.84 + 27.60) / 3;
+  const minPct = (preTax / CA_MIN) * 100;
+  const livePct = (preTax / LIVING_AVG) * 100;
+  document.getElementById('benchMinPct').textContent = minPct.toFixed(0) + '%';
+  document.getElementById('benchMinBar').style.width = Math.max(0, Math.min(100, minPct)) + '%';
+  document.getElementById('benchMinBar').style.background = minPct < 100 ? '#c00000' : '#1e7e34';
+  document.getElementById('benchLivePct').textContent = livePct.toFixed(0) + '%';
+  document.getElementById('benchLiveBar').style.width = Math.max(0, Math.min(100, livePct)) + '%';
+  document.getElementById('benchLiveBar').style.background = livePct < 100 ? '#c00000' : '#1e7e34';
+}
+
+tierSelect.addEventListener('change', () => { refreshRoleOptions(); recalc(); });
+roleSelect.addEventListener('change', recalc);
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', recalc));
+
+refreshRoleOptions();
+recalc();
+</script>
+</body>
+</html>
