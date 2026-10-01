@@ -52,15 +52,15 @@ export default function Info() {
               >EDUCATIONAL HUB</h1>
             </div>
             <div className='flex flex-col gap-4 items-center'>
-              <Link to="/education" className={`${eduHubCard} group`}>
+              <Link to="/education#learn-the-game" className={`${eduHubCard} group`}>
                 <IconBook2 stroke={1.5} className='size-8 text-accent transition duration-200 ease-out group-hover:text-primary' />
                 <h2>LEARN THE GAME</h2>
               </Link>
-              <Link to="/education" className={`${eduHubCard} group`}>
+              <Link to="/education#mental-health" className={`${eduHubCard} group`}>
                 <IconBrain stroke={1.5} className='size-8 text-danger transition duration-200 ease-out group-hover:text-primary' />
                 <h2>MENTAL HEALTH</h2>
               </Link>
-              <Link to="/education" className={`${eduHubCard} group`}>
+              <Link to="/education#abuse-videos" className={`${eduHubCard} group`}>
                 <IconPlayerPlay stroke={1.5} className='size-8 text-info transition duration-200 ease-out group-hover:text-primary' />
                 <h2>ABUSE VIDEOS</h2>
               </Link>
